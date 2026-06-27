@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Page Sentinel — Status Monitor",
+  "version": "1.0.0",
+  "description": "Monitor page elements for status changes. Get Telegram/browser notifications when ready.",
+  "permissions": [
+    "storage",
+    "notifications",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Page Sentinel",
+    "default_popup": "dashboard/index.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "settings/index.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [{
+    "resources": ["picker-overlay.html", "icons/*"],
+    "matches": ["<all_urls>"]
+  }]
+}

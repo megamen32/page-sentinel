@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Sentinel — Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header class="header">
+      <h1>🔍 Page Sentinel</h1>
+      <div class="header-actions">
+        <button id="btn-add" class="btn btn-primary">+ Добавить монитор</button>
+        <button id="btn-settings" class="btn btn-ghost">⚙️ Настройки</button>
+      </div>
+    </header>
+    
+    <main class="monitors-list" id="monitors-container">
+      <!-- Мониторы рендерятся здесь -->
+      <div class="empty-state" id="empty-state">
+        <p>Нет активных мониторов</p>
+        <button id="btn-add-empty" class="btn btn-primary">Создать первый монитор</button>
+      </div>
+    </main>
+    
+    <footer class="footer">
+      <span class="footer-left">
+        <span id="current-page" class="current-page"></span>
+      </span>
+      <span class="footer-right">
+        <span id="status-bar">Готов</span>
+        <button id="btn-refresh" class="btn btn-sm">🔄</button>
+      </span>
+    </footer>
+  </div>
+  
+  <!-- Modal: Add/Edit Monitor -->
+  <dialog id="modal-monitor" class="modal">
+    <form method="dialog" class="modal-content">
+      <h3 id="modal-title">Новый монитор</h3>
+      
+      <div class="form-group">
+        <label>Название *</label>
+        <input type="text" id="inp-name" required placeholder="Например: Ответ ИИ готов">
+      </div>
+      
+      <div class="form-group">
+        <label>URL страницы (поддерживает wildcard: *, *.com, https://*/*)</label>
+        <div class="picker-row">
+          <input type="text" id="inp-url" placeholder="https://... (оставьте пустым для всех страниц)">
+          <button type="button" id="btn-use-current-url" class="btn btn-secondary btn-sm" title="Использовать URL текущей вкладки">📋</button>
+        </div>
+        <small>Оставьте пустым для работы на всех страницах</small>
+      </div>
+      
+      <div class="form-group">
+        <label>Область действия</label>
+        <select id="sel-scope">
+          <option value="all">Все страницы</option>
+          <option value="match">Только на указанном URL</option>
+          <option value="notMatch">На всех, кроме указанного URL</option>
+        </select>
+        <small><strong>Все страницы</strong> — работает везде; <strong>Только на указанном URL</strong> — только если адрес совпадает; <strong>Кроме указанного</strong> — работает везде, кроме этого адреса</small>
+      </div>
+      
+      <div class="form-section">
+        <label>🎯 Элемент для отслеживания</label>
+        
+        <!-- Mode Selection: UI vs JS Code -->
+        <div class="form-group">
+          <label>Режим конфигурации</label>
+          <div style="display: flex; gap: 12px;">
+            <label style="display: flex; align-items: center; gap: 6px;">
+              <input type="radio" name="selector-mode" value="ui" checked> Стандартный UI
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px;">
+              <input type="radio" name="selector-mode" value="js"> 💻 JS код (Advanced)
+            </label>
+          </div>
+        </div>
+
+        <!-- ===== UI MODE (DEFAULT) ===== -->
+        <div id="ui-mode" style="display: block;">
+          <!-- Selector Type Selection -->
+          <div class="form-group">
+            <label>Тип селектора</label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;">
+              <label><input type="radio" name="selector-type" value="css" checked> CSS</label>
+              <label><input type="radio" name="selector-type" value="xpath"> XPath</label>
+              <label><input type="radio" name="selector-type" value="getElementById"> getElementById</label>
+              <label><input type="radio" name="selector-type" value="querySelector"> querySelector</label>
+            </div>
+          </div>
+
+          <div class="picker-row">
+            <input type="text" id="inp-selector" placeholder="Введите селектор или нажмите «Выбрать элемент»">
+            <button type="button" id="btn-picker" class="btn btn-secondary">🎯 Выбрать</button>
+          </div>
+          
+          <!-- Preview Box with Live Highlight -->
+          <div id="picker-preview" class="preview-box" style="display: none; border: 2px solid #0084ff; padding: 12px; border-radius: 6px; background: #f0f7ff; margin-top: 8px;">
+            <div style="font-size: 12px; font-weight: bold; color: #0084ff; margin-bottom: 8px;">✓ Элемент найден:</div>
+            <div id="preview-content"></div>
+          </div>
+          <div id="picker-error" class="preview-box" style="display: none; border: 2px solid #ff4444; padding: 12px; border-radius: 6px; background: #ffe0e0; margin-top: 8px;">
+            <div style="font-size: 12px; font-weight: bold; color: #cc0000;">✗ Ошибка:</div>
+            <div id="error-content" style="font-size: 12px; color: #cc0000;"></div>
+          </div>
+        </div>
+
+        <!-- ===== JS CODE MODE (ADVANCED) ===== -->
+        <div id="js-mode" style="display: none;">
+          <div class="form-group">
+            <label>Функция для получения элемента</label>
+            <textarea id="inp-selector-js" placeholder="() => {&#10;  return document.querySelector('#messages-scroll-box');&#10;}" style="font-family: monospace; height: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box;"></textarea>
+            <small style="color: #666;">Функция должна вернуть HTMLElement или null. Примеры:<br>
+              • <code>() => document.querySelector('.messages')</code><br>
+              • <code>() => document.getElementById('chat')</code><br>
+              • Используйте XPath: <code>() => document.evaluate('//*[@id="msg"]', document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue</code>
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Функция проверки изменений (опционально)</label>
+            <textarea id="inp-check-js" placeholder="(element) => {&#10;  return element?.textContent?.includes('готово');&#10;}" style="font-family: monospace; height: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box;"></textarea>
+            <small style="color: #666;">Функция получает элемент и должна вернуть true/false или строку значения.<br>
+              Если не указана — используется стандартная проверка атрибута.<br>
+              • <code>(el) => el?.textContent?.length > 100</code><br>
+              • <code>(el) => el?.classList?.contains('success')</code>
+            </small>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <label>🔔 Способ отслеживания изменений</label>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px;">
+          <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="chk-mutation-childlist" checked> Добавление/удаление элементов
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="chk-mutation-attributes"> Изменение атрибутов
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="chk-mutation-text" checked> Изменение текста
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="chk-mutation-subtree" checked> Следить за вложенными элементами
+          </label>
+        </div>
+        <small style="color: #666;">
+          • <strong>Добавление/удаление</strong> — срабатывает при появлении новых детей (новые сообщения)<br>
+          • <strong>Изменение атрибутов</strong> — срабатывает при изменении class, id, data-* и т.д.<br>
+          • <strong>Изменение текста</strong> — срабатывает при смене содержимого текста<br>
+          • <strong>Следить за вложенными</strong> — проверяет не только прямые дети, но и всё содержимое
+        </small>
+      </div>
+
+      <div class="form-section">
+        <label>⚙️ Условие срабатывания</label>
+        
+        <div class="form-group">
+          <label>
+            <input type="radio" name="condition-mode" value="any" checked> ✓ Любое изменение (срабатывает при любых изменениях)
+          </label>
+          <label>
+            <input type="radio" name="condition-mode" value="specific"> 🎯 Конкретное значение (проверить атрибут)
+          </label>
+        </div>
+
+        <div id="condition-specific" style="display: none;">
+          <div class="rule-grid">
+            <select id="sel-attribute">
+              <!-- Заполняется из CONFIG.TRACKABLE_ATTRS -->
+            </select>
+            <select id="sel-operator">
+              <!-- Заполняется из CONFIG.OPERATORS -->
+            </select>
+            <input type="text" id="inp-expected" placeholder="Ожидаемое значение">
+          </div>
+          <small>Пример: атрибут "textContent" содержит "Ответ сгенерирован"</small>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <label><input type="checkbox" id="chk-once"> Одноразовый (остановить после срабатывания)</label>
+        <label><input type="checkbox" id="chk-enabled" checked> Включен</label>
+      </div>
+      
+      <div class="form-group">
+        <label>Интервал проверки (мс)</label>
+        <input type="number" id="inp-interval" min="500" max="60000" value="2000">
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" id="btn-delete" class="btn btn-danger hidden">🗑 Удалить</button>
+        <div class="spacer"></div>
+        <button type="button" id="btn-cancel" class="btn btn-ghost">Отмена</button>
+        <button type="submit" class="btn btn-primary">💾 Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  
+  <script src="../config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

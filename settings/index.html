@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Sentinel — Настройки</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="settings">
+    <header class="header">
+      <h1>⚙️ Настройки</h1>
+      <button id="btn-back" class="btn btn-ghost">← Назад</button>
+    </header>
+    
+    <main class="settings-content">
+      <section class="settings-section">
+        <h2>🔔 Уведомления</h2>
+        
+        <div class="setting-row">
+          <label class="toggle">
+            <input type="checkbox" id="chk-browser-notif">
+            <span class="toggle-slider"></span>
+          </label>
+          <div>
+            <strong>Уведомления браузера</strong>
+            <p class="desc">Показывать системные уведомления при срабатывании</p>
+          </div>
+          <button id="btn-test-browser" class="btn btn-sm btn-secondary">Тест</button>
+        </div>
+        <span id="browser-status" class="status-msg"></span>
+        
+        <div class="setting-row">
+          <label class="toggle">
+            <input type="checkbox" id="chk-sound">
+            <span class="toggle-slider"></span>
+          </label>
+          <div>
+            <strong>Звуковой сигнал</strong>
+            <p class="desc">Воспроизводить звук при уведомлении</p>
+          </div>
+        </div>
+      </section>
+      
+      <section class="settings-section">
+        <h2>📬 Telegram</h2>
+        
+        <div class="setting-row">
+          <label class="toggle">
+            <input type="checkbox" id="chk-tg-enabled">
+            <span class="toggle-slider"></span>
+          </label>
+          <div>
+            <strong>Включить Telegram</strong>
+            <p class="desc">Отправлять уведомления в ваш чат</p>
+          </div>
+        </div>
+        
+        <div class="form-group" id="tg-form">
+          <label>Bot Token *</label>
+          <input type="password" id="inp-tg-token" placeholder="123456789:AAH...">
+          <small>Создайте бота через @BotFather</small>
+          
+          <label>Chat ID *</label>
+          <input type="text" id="inp-tg-chatid" placeholder="123456789">
+          <small>Узнайте через @userinfobot или отправьте сообщение боту</small>
+          
+          <button id="btn-test-tg" class="btn btn-primary">📬 Тест отправки</button>
+          <span id="tg-status" class="status-msg"></span>
+        </div>
+      </section>
+      
+      <section class="settings-section">
+        <h2>⚡ Поведение</h2>
+        
+        <div class="form-group">
+          <label>Интервал проверки по умолчанию (мс)</label>
+          <input type="number" id="inp-default-interval" min="500" max="60000" step="100">
+        </div>
+        
+        <div class="setting-row">
+          <label class="toggle">
+            <input type="checkbox" id="chk-auto-pause">
+            <span class="toggle-slider"></span>
+          </label>
+          <div>
+            <strong>Авто-пауза при активности</strong>
+            <p class="desc">Приостанавливать мониторинг, когда вы работаете на странице</p>
+          </div>
+        </div>
+        
+        <div class="setting-row">
+          <label class="toggle">
+            <input type="checkbox" id="chk-sync">
+            <span class="toggle-slider"></span>
+          </label>
+          <div>
+            <strong>Синхронизация настроек</strong>
+            <p class="desc">Хранить правила в облаке (требует входа в Chrome)</p>
+          </div>
+        </div>
+      </section>
+      
+      <section class="settings-section danger">
+        <h2>🗑 Данные</h2>
+        <p>Управление сохранёнными мониторами</p>
+        <button id="btn-export" class="btn btn-secondary">📤 Экспорт правил</button>
+        <button id="btn-import" class="btn btn-secondary">📥 Импорт правил</button>
+        <button id="btn-clear" class="btn btn-danger">🗑 Очистить всё</button>
+        <input type="file" id="inp-import" accept=".json" class="hidden">
+      </section>
+    </main>
+    
+    <footer class="footer">
+      <span>Page Sentinel v1.0</span>
+      <button id="btn-save" class="btn btn-primary">💾 Сохранить изменения</button>
+    </footer>
+  </div>
+  
+  <script src="../config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Page Sentinel — Test Page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 20px; background: #f8fafc; color: #1e293b; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .subtitle { color: #64748b; margin-bottom: 24px; }
+    section {
+      background: white; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 20px; margin-bottom: 20px; max-width: 600px;
+    }
+    section h2 { font-size: 16px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+
+    /* Test scenario 1: button that becomes enabled */
+    .test-btn { padding: 10px 20px; border-radius: 6px; font-size: 14px; cursor: pointer; border: none; }
+    .test-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-success { background: #10b981; color: white; }
+
+    /* Test scenario 2: status text */
+    #status-text { 
+      padding: 12px; background: #f1f5f9; border-radius: 6px;
+      font-size: 14px; margin: 8px 0;
+    }
+    .status-ready { background: #d1fae5; color: #065f46; font-weight: 600; }
+
+    /* Test scenario 3: loader/spinner */
+    #loader-container { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+    #spinner {
+      width: 24px; height: 24px; border: 3px solid #e2e8f0;
+      border-top-color: #3b82f6; border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+
+    /* Test scenario 4: dynamic element */
+    #dynamic-container {
+      min-height: 40px; padding: 8px; background: #f8fafc; border-radius: 6px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* Test scenario 5: data-status element */
+    [data-status="pending"] { background: #fef3c7; padding: 8px; border-radius: 6px; }
+    [data-status="completed"] { background: #d1fae5; padding: 8px; border-radius: 6px; }
+
+    .control-bar { display: flex; gap: 8px; margin: 12px 0; }
+    .test-status {
+      margin-top: 8px; font-size: 13px; color: #64748b;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Page Sentinel — Test Page</h1>
+  <p class="subtitle">Используйте эту страницу для тестирования всех функций расширения</p>
+
+  <!-- Scenario 1: Button disabled → enabled (атрибут disabled) -->
+  <section id="scenario-1">
+    <h2>1. Кнопка disabled → enabled</h2>
+    <p>Мониторинг: атрибут <code>disabled</code> → <code>false</code></p>
+    <button id="btn-submit" class="test-btn btn-primary" disabled>Отправить</button>
+    <div class="control-bar">
+      <button class="test-btn btn-success" onclick="toggleDisabled('btn-submit')">✓ Сделать активной</button>
+      <button class="test-btn" onclick="toggleDisabled('btn-submit', true)" style="background:#e2e8f0">✗ Сделать неактивной</button>
+    </div>
+    <div class="test-status" id="status-1">disabled</div>
+  </section>
+
+  <!-- Scenario 2: Текст меняется (textContent contains) -->
+  <section id="scenario-2">
+    <h2>2. Текст содержит ключевую фразу</h2>
+    <p>Мониторинг: <code>textContent</code> → содержит <code>"Готово"</code></p>
+    <div id="status-text">В обработке...</div>
+    <div class="control-bar">
+      <button class="test-btn btn-success" onclick="setStatusText()">✓ Завершить</button>
+      <button class="test-btn" onclick="resetStatusText()" style="background:#e2e8f0">↺ Сбросить</button>
+    </div>
+    <div class="test-status" id="status-2">В обработке...</div>
+  </section>
+
+  <!-- Scenario 3: Скрытие спиннера (display style) -->
+  <section id="scenario-3">
+    <h2>3. Спиннер скрыт после загрузки</h2>
+    <p>Мониторинг: <code>style.display</code> → <code>"none"</code></p>
+    <div id="loader-container">
+      <div id="spinner"></div>
+      <span>Загрузка...</span>
+    </div>
+    <div class="control-bar">
+      <button class="test-btn btn-success" onclick="hideSpinner()">✓ Скрыть спиннер</button>
+      <button class="test-btn" onclick="showSpinner()" style="background:#e2e8f0">↺ Показать спиннер</button>
+    </div>
+    <div class="test-status" id="status-3">спиннер виден</div>
+  </section>
+
+  <!-- Scenario 4: Элемент появляется динамически (exists) -->
+  <section id="scenario-4">
+    <h2>4. Динамический элемент появляется</h2>
+    <p>Мониторинг: оператор <code>exists</code> для <code>#notification-banner</code></p>
+    <div id="dynamic-container">
+      <!-- Элемент появляется по кнопке -->
+    </div>
+    <div class="control-bar">
+      <button class="test-btn btn-success" onclick="showNotification()">✓ Показать уведомление</button>
+      <button class="test-btn" onclick="hideNotification()" style="background:#e2e8f0">✗ Скрыть</button>
+    </div>
+    <div class="test-status" id="status-4">нет уведомления</div>
+  </section>
+
+  <!-- Scenario 5: data-status атрибут -->
+  <section id="scenario-5">
+    <h2>5. Мониторинг data-status</h2>
+    <p>Мониторинг: <code>data-status</code> → <code>"completed"</code></p>
+    <div id="status-badge" data-status="pending">
+      ⏳ Ожидание...
+    </div>
+    <div class="control-bar">
+      <button class="test-btn btn-success" onclick="setStatus('completed')">✓ Выполнено</button>
+      <button class="test-btn" onclick="setStatus('pending')" style="background:#e2e8f0">↺ В ожидание</button>
+    </div>
+    <div class="test-status" id="status-5">status: pending</div>
+  </section>
+
+  <!-- Scenario 6: Элемент исчезает (notExists) -->
+  <section id="scenario-6">
+    <h2>6. Элемент исчезает</h2>
+    <p>Мониторинг: оператор <code>notExists</code> для <code>#toast-message</code></p>
+    <div id="toast-message" style="padding:8px 12px;background:#1e293b;color:white;border-radius:6px;display:inline-block">
+      ⏳ Выполнение задачи...
+    </div>
+    <div class="control-bar">
+      <button class="test-btn btn-success" onclick="removeToast()">✓ Удалить</button>
+      <button class="test-btn" onclick="showToast()" style="background:#e2e8f0">↺ Показать снова</button>
+    </div>
+    <div class="test-status" id="status-6">элемент виден</div>
+  </section>
+
+  <script>
+    // === Helper Functions ===
+
+    // Scenario 1
+    function toggleDisabled(id, forceDisabled) {
+      const btn = document.getElementById(id);
+      if (forceDisabled) {
+        btn.disabled = true;
+      } else {
+        btn.disabled = !btn.disabled;
+      }
+      document.getElementById('status-1').textContent = btn.disabled ? 'disabled' : 'enabled ✓';
+    }
+
+    // Scenario 2
+    function setStatusText() {
+      const el = document.getElementById('status-text');
+      el.textContent = '✅ Готово! Обработка завершена.';
+      el.className = 'status-ready';
+      document.getElementById('status-2').textContent = el.textContent;
+    }
+    function resetStatusText() {
+      const el = document.getElementById('status-text');
+      el.textContent = 'В обработке...';
+      el.className = '';
+      document.getElementById('status-2').textContent = el.textContent;
+    }
+
+    // Scenario 3
+    function hideSpinner() {
+      document.getElementById('loader-container').style.display = 'none';
+      document.getElementById('status-3').textContent = 'спиннер скрыт ✓';
+    }
+    function showSpinner() {
+      document.getElementById('loader-container').style.display = 'flex';
+      document.getElementById('status-3').textContent = 'спиннер виден';
+    }
+
+    // Scenario 4
+    function showNotification() {
+      const container = document.getElementById('dynamic-container');
+      if (!document.getElementById('notification-banner')) {
+        const banner = document.createElement('div');
+        banner.id = 'notification-banner';
+        banner.style.cssText = 'padding:10px 14px;background:#d1fae5;color:#065f46;border-radius:6px;font-weight:500';
+        banner.textContent = '✅ Уведомление получено!';
+        container.appendChild(banner);
+      }
+      document.getElementById('status-4').textContent = 'уведомление отображается';
+    }
+    function hideNotification() {
+      const banner = document.getElementById('notification-banner');
+      if (banner) banner.remove();
+      document.getElementById('status-4').textContent = 'нет уведомления';
+    }
+
+    // Scenario 5
+    function setStatus(status) {
+      const el = document.getElementById('status-badge');
+      el.dataset.status = status;
+      el.textContent = status === 'completed' ? '✅ Выполнено!' : '⏳ Ожидание...';
+      document.getElementById('status-5').textContent = 'status: ' + status;
+    }
+
+    // Scenario 6
+    function removeToast() {
+      const el = document.getElementById('toast-message');
+      if (el) el.remove();
+      document.getElementById('status-6').textContent = 'элемент удалён ✓';
+    }
+    function showToast() {
+      const section = document.getElementById('scenario-6');
+      if (!document.getElementById('toast-message')) {
+        const toast = document.createElement('div');
+        toast.id = 'toast-message';
+        toast.style.cssText = 'padding:8px 12px;background:#1e293b;color:white;border-radius:6px;display:inline-block';
+        toast.textContent = '⏳ Выполнение задачи...';
+        section.querySelector('.test-status').before(toast);
+      }
+      document.getElementById('status-6').textContent = 'элемент виден';
+    }
+  </script>
+</body>
+</html>
