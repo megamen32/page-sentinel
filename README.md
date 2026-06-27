@@ -1,5 +1,7 @@
 # Page Sentinel — Status Monitor
 
+> Russian documentation: [README.ru.md](README.ru.md)
+
 A Chrome extension for monitoring page elements and getting browser or Telegram notifications when a condition becomes true.
 
 ![Page Sentinel dashboard](assets/screenshot.png)
